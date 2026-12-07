@@ -29,8 +29,16 @@ def run_checked(command, cwd=REPO_DIR):
         sys.exit(result.returncode)
 
 def find_host_compiler():
-    """Finds clang++ or g++ on the host machine."""
-    for compiler in ["clang++", "g++"]:
+    """Finds a C++ compiler on the host machine, respecting CXX override."""
+    override = os.environ.get("CXX", "").strip()
+    if override:
+        if os.path.isfile(override):
+            return override
+        found_override = shutil.which(override)
+        if found_override:
+            return found_override
+    compilers = ["g++", "clang++"] if sys.platform == "win32" else ["clang++", "g++"]
+    for compiler in compilers:
         found = shutil.which(compiler)
         if found:
             return found
