@@ -90,7 +90,7 @@ Full Cryptographic Hash"]
 ## 📁 Repository Structure
 
 ```text
-D:/SiliconIdentity/
+SiliconIdentity/
 ├── README.md                             # Comprehensive technical documentation (English)
 ├── LICENSE                               # MIT License
 ├── build.py                              # 1-Click build script & multi-target test runner
@@ -119,7 +119,7 @@ D:/SiliconIdentity/
 
 ## 💻 C++ Native Integration (Header-Only)
 
-Simply copy [`cpp/include/silicon_identity.hpp`](file:///D:/SiliconIdentity/cpp/include/silicon_identity.hpp) into your project's include path.
+Simply copy [`cpp/include/silicon_identity.hpp`](cpp/include/silicon_identity.hpp) into your project's include path.
 
 ### Example Usage:
 
@@ -150,7 +150,7 @@ int main() {
 
 ## 📱 Java / Android SDK Integration
 
-Copy [`java/com/silicon/identity/SiliconIdentity.java`](file:///D:/SiliconIdentity/java/com/silicon/identity/SiliconIdentity.java) into your Android app package.
+Copy [`java/com/silicon/identity/SiliconIdentity.java`](java/com/silicon/identity/SiliconIdentity.java) into your Android app package.
 
 ### Example Usage:
 
@@ -231,9 +231,9 @@ The built-in test suite verifies compliance against official NIST FIPS 180-4 SHA
 
 * **Vector 1**: `"abc"`
   * Expected: `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`
-  * 16-Hex: `ba7816bf8f01cfea` $ightarrow$ **PASS**
+  * 16-Hex: `ba7816bf8f01cfea` -> **PASS**
 * **Vector 2**: `""` (Empty String)
-  * Expected: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` $ightarrow$ **PASS**
+  * Expected: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` -> **PASS**
 
 ---
 

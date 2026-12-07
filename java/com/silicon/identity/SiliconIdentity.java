@@ -71,21 +71,30 @@ public final class SiliconIdentity {
         return build_entropy_string(retrieve_raw_hardware_properties());
     }
 
+    private static String build_fallback_identifier() {
+        String raw_model = (Build.MODEL != null) ? Build.MODEL : "";
+        String sanitized_model = raw_model.replaceAll("[^a-zA-Z0-9]", "").toLowerCase(Locale.US);
+        if (sanitized_model.isEmpty()) {
+            return "device_unknown";
+        }
+        return "device_" + sanitized_model;
+    }
+
     public static String get_unique_identifier_16_hex(Context context) {
         try {
             String entropy_string = build_entropy_string();
             if (entropy_string.isEmpty()) {
-                return "device_" + Build.MODEL.replaceAll("[^a-zA-Z0-9]", "").toLowerCase(Locale.US);
+                return build_fallback_identifier();
             }
             MessageDigest sha256_message_digest = MessageDigest.getInstance("SHA-256");
             byte[] digest_byte_array = sha256_message_digest.digest(entropy_string.getBytes(StandardCharsets.UTF_8));
             StringBuilder hexadecimal_string_builder = new StringBuilder();
             for (int byte_index = 0; byte_index < 8 && byte_index < digest_byte_array.length; ++byte_index) {
-                hexadecimal_string_builder.append(String.format("%02x", digest_byte_array[byte_index]));
+                hexadecimal_string_builder.append(String.format(Locale.US, "%02x", digest_byte_array[byte_index]));
             }
             return hexadecimal_string_builder.toString();
         } catch (Throwable throwable_exception) {
-            return "device_" + Build.MODEL.replaceAll("[^a-zA-Z0-9]", "").toLowerCase(Locale.US);
+            return build_fallback_identifier();
         }
     }
 
@@ -97,17 +106,17 @@ public final class SiliconIdentity {
         try {
             String entropy_string = build_entropy_string();
             if (entropy_string.isEmpty()) {
-                return "device_" + Build.MODEL.replaceAll("[^a-zA-Z0-9]", "").toLowerCase(Locale.US);
+                return build_fallback_identifier();
             }
             MessageDigest sha256_message_digest = MessageDigest.getInstance("SHA-256");
             byte[] digest_byte_array = sha256_message_digest.digest(entropy_string.getBytes(StandardCharsets.UTF_8));
             StringBuilder hexadecimal_string_builder = new StringBuilder();
             for (byte current_byte : digest_byte_array) {
-                hexadecimal_string_builder.append(String.format("%02x", current_byte));
+                hexadecimal_string_builder.append(String.format(Locale.US, "%02x", current_byte));
             }
             return hexadecimal_string_builder.toString();
         } catch (Throwable throwable_exception) {
-            return "device_" + Build.MODEL.replaceAll("[^a-zA-Z0-9]", "").toLowerCase(Locale.US);
+            return build_fallback_identifier();
         }
     }
 

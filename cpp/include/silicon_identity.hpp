@@ -3,6 +3,8 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <cstdio>
+#include <cctype>
 #include <string>
 #include <vector>
 #include <array>
@@ -18,7 +20,11 @@
 namespace silicon {
     namespace detail {
         static inline uint32_t right_rotate_uint32(uint32_t value, uint32_t shift_amount) noexcept {
-            return (value >> shift_amount) | (value << (32 - shift_amount));
+            uint32_t normalized_shift = shift_amount & 31U;
+            if (normalized_shift == 0U) {
+                return value;
+            }
+            return (value >> normalized_shift) | (value << (32U - normalized_shift));
         }
 
         static inline std::string trim_string(const std::string &source_string) {
@@ -28,6 +34,23 @@ namespace silicon {
             }
             size_t last_non_space = source_string.find_last_not_of(" \t\r\n");
             return source_string.substr(first_non_space, (last_non_space - first_non_space + 1));
+        }
+
+        static inline bool is_ignored_property_value(const std::string &raw_value) {
+            std::string trimmed = trim_string(raw_value);
+            if (trimmed.empty()) {
+                return true;
+            }
+            const std::string ignored_literal = "unknown";
+            if (trimmed.size() != ignored_literal.size()) {
+                return false;
+            }
+            for (size_t index = 0; index < trimmed.size(); ++index) {
+                if (static_cast<char>(std::tolower(static_cast<unsigned char>(trimmed[index]))) != ignored_literal[index]) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         static inline std::string compute_sha256_hexadecimal_digest(const std::string &input_text, size_t character_count = 16) {
@@ -110,10 +133,10 @@ namespace silicon {
                 state_hash_registers[7] += temporary_h;
             }
             char hexadecimal_character_buffer[65] = {0};
-            snprintf(hexadecimal_character_buffer, sizeof(hexadecimal_character_buffer),
-                     "%08x%08x%08x%08x%08x%08x%08x%08x",
-                     state_hash_registers[0], state_hash_registers[1], state_hash_registers[2], state_hash_registers[3],
-                     state_hash_registers[4], state_hash_registers[5], state_hash_registers[6], state_hash_registers[7]);
+            std::snprintf(hexadecimal_character_buffer, sizeof(hexadecimal_character_buffer),
+                          "%08x%08x%08x%08x%08x%08x%08x%08x",
+                          state_hash_registers[0], state_hash_registers[1], state_hash_registers[2], state_hash_registers[3],
+                          state_hash_registers[4], state_hash_registers[5], state_hash_registers[6], state_hash_registers[7]);
             std::string final_digest_string(hexadecimal_character_buffer);
             if (character_count > 0 && character_count < final_digest_string.length()) {
                 return final_digest_string.substr(0, character_count);
@@ -128,6 +151,8 @@ namespace silicon {
             if (property_value_length > 0) {
                 return trim_string(std::string(property_value_buffer, property_value_length));
             }
+#else
+            (void)property_name;
 #endif
             return std::string();
         }
@@ -157,8 +182,8 @@ namespace silicon {
         static std::vector<HardwarePropertyEntry> retrieve_raw_hardware_properties() {
             std::vector<HardwarePropertyEntry> retrieved_properties;
             for (const char *property_key : IMMUTABLE_PROPERTY_KEYS) {
-                std::string property_value = detail::read_system_property(property_key);
-                if (!property_value.empty() && property_value != "unknown") {
+                std::string property_value = detail::trim_string(detail::read_system_property(property_key));
+                if (!detail::is_ignored_property_value(property_value)) {
                     retrieved_properties.push_back({std::string(property_key), property_value});
                 }
             }

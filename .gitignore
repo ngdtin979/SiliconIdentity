@@ -1,6 +1,7 @@
 # Build artifacts
 /bin/
 /build/
+/build_java/
 /target/
 /out/
 *.exe

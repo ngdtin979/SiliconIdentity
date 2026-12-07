@@ -25,3 +25,41 @@ jobs:
 
       - name: Compile and Run Host Tests
         run: python build.py
+
+  test-java-parity:
+    name: Build & Test (Java + C++ Bit Parity)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile and Run Java Parity Tests
+        run: |
+          set -euo pipefail
+          mkdir -p build_java
+          javac -Xlint:all -Werror -d build_java \
+            java/com/silicon/identity/SiliconIdentity.java \
+            tests/java/android/content/Context.java \
+            tests/java/android/os/Build.java \
+            tests/java/android/os/SystemProperties.java \
+            tests/java/TestSiliconIdentityParity.java
+          java -cp build_java TestSiliconIdentityParity | tee java_out.txt
+
+      - name: Cross-check C++ vs Java 64-Hex Output
+        run: |
+          set -euo pipefail
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror -Icpp/include tests/test_silicon_identity.cpp -o test_cpp_parity
+          ./test_cpp_parity | tee cpp_out.txt
+          cpp_key="$(grep -F '64-Hex Key:' cpp_out.txt | awk '{print $NF}')"
+          java_key="$(grep -F '64-Hex Key:' java_out.txt | awk '{print $NF}')"
+          echo "C++ 64-Hex : $cpp_key"
+          echo "Java 64-Hex: $java_key"
+          test -n "$cpp_key"
+          test "$cpp_key" = "$java_key"
